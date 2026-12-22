@@ -16,7 +16,6 @@ static void writeCmd(AndroidApp* app, char c) {
 }
 
 static void fStart(ANativeActivity* a) { writeCmd((AndroidApp*)a->instance, CMD_START); }
-static void fRestart(ANativeActivity*) {}
 static void fResume(ANativeActivity* a) { writeCmd((AndroidApp*)a->instance, CMD_RESUME); }
 static void fPause(ANativeActivity* a) { writeCmd((AndroidApp*)a->instance, CMD_PAUSE); }
 static void fStop(ANativeActivity* a) { writeCmd((AndroidApp*)a->instance, CMD_STOP); }
@@ -24,11 +23,12 @@ static void fDestroy(ANativeActivity* a) { writeCmd((AndroidApp*)a->instance, CM
 static void fWindowCreated(ANativeActivity* a, ANativeWindow* w) {
     AndroidApp* app = (AndroidApp*)a->instance; app->window = w; writeCmd(app, CMD_INIT_WINDOW);
 }
-static void fWindowDestroyed(ANativeActivity* a) {
+static void fWindowDestroyed(ANativeActivity* a, ANativeWindow*) {
     AndroidApp* app = (AndroidApp*)a->instance; app->window = nullptr; writeCmd(app, CMD_TERM_WINDOW);
 }
-static void fGainedFocus(ANativeActivity* a) { writeCmd((AndroidApp*)a->instance, CMD_GAINED_FOCUS); }
-static void fLostFocus(ANativeActivity* a) { writeCmd((AndroidApp*)a->instance, CMD_LOST_FOCUS); }
+static void fWindowFocus(ANativeActivity* a, int hasFocus) {
+    writeCmd((AndroidApp*)a->instance, hasFocus ? CMD_GAINED_FOCUS : CMD_LOST_FOCUS);
+}
 static void fLowMemory(ANativeActivity* a) { writeCmd((AndroidApp*)a->instance, CMD_LOW_MEMORY); }
 static void fConfigChanged(ANativeActivity*) {}
 static void fContentRect(ANativeActivity*, const ARect*) {}
@@ -85,7 +85,7 @@ void gluePoll(AndroidApp* app, int timeoutMs) {
 static void* worker(void* arg) {
     AndroidApp* app = (AndroidApp*)arg;
     app->looper = ALooper_prepare(ALOOPER_PREPARE_ALLOW_NON_CALLBACKS);
-    ALooper_addFd(app->looper, app->msgRead, LOOPER_ID_MAIN, nullptr, nullptr);
+    ALooper_addFd(app->looper, app->msgRead, LOOPER_ID_MAIN, ALOOPER_EVENT_INPUT, nullptr, nullptr);
     writeCmd(app, CMD_CREATE);
     android_main(app);                                 // the game's loop, on this thread
     close(app->msgRead); close(app->msgWrite);
@@ -107,15 +107,13 @@ void glueRun(ANativeActivity* activity,
 
     ANativeActivityCallbacks* cb = activity->callbacks;
     cb->onStart = fStart;
-    cb->onRestart = fRestart;
     cb->onResume = fResume;
     cb->onPause = fPause;
     cb->onStop = fStop;
     cb->onDestroy = fDestroy;
     cb->onNativeWindowCreated = fWindowCreated;
     cb->onNativeWindowDestroyed = fWindowDestroyed;
-    cb->onGainedFocus = fGainedFocus;
-    cb->onLostFocus = fLostFocus;
+    cb->onWindowFocusChanged = fWindowFocus;
     cb->onLowMemory = fLowMemory;
     cb->onConfigurationChanged = fConfigChanged;
     cb->onContentRectChanged = fContentRect;

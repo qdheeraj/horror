@@ -110,12 +110,12 @@ static void slStart() {
     SLDataSource src = {&loc, &fmt};
     SLDataLocator_OutputMix locMix = {SL_DATALOCATOR_OUTPUTMIX, slMixObj};
     SLDataSink sink = {&locMix, nullptr};
-    const SLInterfaceID ids[] = {SL_IID_ANDRIODSIMPLEBUFFERQUEUE};
+    const SLInterfaceID ids[] = {SL_IID_ANDROIDSIMPLEBUFFERQUEUE};
     const SLboolean req[] = {SL_BOOLEAN_TRUE};
     if ((*engine)->CreateAudioPlayer(engine, &slPlayerObj, &src, &sink, 1, ids, req) != SL_RESULT_SUCCESS) return;
     (*slPlayerObj)->Realize(slPlayerObj, SL_BOOLEAN_FALSE);
     (*slPlayerObj)->GetInterface(slPlayerObj, SL_IID_PLAY, &slPlayer);
-    (*slPlayerObj)->GetInterface(slPlayerObj, SL_IID_ANDRIODSIMPLEBUFFERQUEUE, &slQueue);
+    (*slPlayerObj)->GetInterface(slPlayerObj, SL_IID_ANDROIDSIMPLEBUFFERQUEUE, &slQueue);
     (*slQueue)->RegisterCallback(slQueue, slFill, nullptr);
     slFill(slQueue, nullptr);                           // prime the second buffer
     (*slPlayer)->SetPlayState(slPlayer, SL_PLAYSTATE_PLAYING);
