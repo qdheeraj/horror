@@ -231,7 +231,7 @@ void Game::secret(const char* t) { secrets++; toast = std::string(t) + "   (" + 
 void Game::doUse(Interact& it) {
     auto note = [&](const char* s) { toast = s; toastT = 5; };
     switch (it.kind) {
-    case K_SEAT: P.seat = it.arg; P.pos = {-.55f, 0, it.p.z + (it.arg % 2 ? .05f : -.05f)}; P.yaw = it.arg % 2 ? PI : 0; P.pitch = 0; P.crouch = false; audio::play(S_FALL, .3f); break;
+    case K_SEAT: P.seat = it.arg; P.pos = {-.55f, 0, it.p.z + (it.arg % 2 ? .05f : -.05f)}; P.yaw = it.arg % 2 ? PI : 0; P.pitch = 0; P.crouch = false; audio::play(S_FALL, .3f); if (it.arg == 2 && it.coach == C_S2 && secretGot[2] && !secretGot[5]) { secretGot[5] = true; secret("Somebody has been sitting here since 1994"); audio::play(S_STING, .3f, 0, .7f); } break;
     case K_DOOR: {
         Door& d = T.door[it.arg]; if (it.arg == C_B1 && !fKey) { note("Locked. The guard carries the key."); audio::play(S_LATCH, .6f); break; }
         if (act_ < 2) { d.want = !d.want; audio::play(S_SLIDE, .6f); break; }
