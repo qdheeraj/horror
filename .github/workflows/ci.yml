@@ -49,7 +49,14 @@ jobs:
       - name: Show SDK layout
         run: ls "$ANDROID_HOME/ndk" "$ANDROID_HOME/build-tools" "$ANDROID_HOME/platforms"
       - name: Build APK
-        run: sh android/build.sh
+        run: |
+          set -o pipefail
+          sh android/build.sh 2>&1 | tee apk-build.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: apk-build-log
+          path: apk-build.log
       - uses: actions/upload-artifact@v4
         with:
           name: train-appolocause-apk
