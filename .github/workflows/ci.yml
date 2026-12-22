@@ -1,0 +1,56 @@
+name: build
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  # The headless playthrough: a bot plays both porter choices under ASan/UBSan.
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Playthrough
+        run: |
+          mkdir -p build
+          set -o pipefail
+          ./tests/run.sh 2>&1 | tee build/playthrough.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playthrough-log
+          path: build/playthrough.log
+
+  # The same C++ compiled to wasm, plus the page that loads it.
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build wasm and manifest
+        run: |
+          pip install ziglang
+          PYTHON=python ./web/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-preview
+          path: |
+            index.html
+            web/
+            assets/
+
+  # The APK: NDK clang straight to libgame.so, aapt2 + apksigner for the package.
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Show SDK layout
+        run: ls "$ANDROID_HOME/ndk" "$ANDROID_HOME/build-tools" "$ANDROID_HOME/platforms"
+      - name: Build APK
+        run: sh android/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: train-appolocause-apk
+          path: android/build/train-appolocause.apk
