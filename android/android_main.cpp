@@ -86,7 +86,7 @@ static void slFill(SLAndroidSimpleBufferQueueItf q, void*) {
         b[i] = (int16_t)(v > 32767.f ? 32767.f : v < -32768.f ? -32768.f : v);
     }
     slCur ^= 1;
-    q->Enqueue(q, b, sizeof slBuf[0]);
+    (*q)->Enqueue(q, b, sizeof slBuf[0]);
 }
 
 static void slStart() {

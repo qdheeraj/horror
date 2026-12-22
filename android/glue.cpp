@@ -32,14 +32,15 @@ static void fWindowFocus(ANativeActivity* a, int hasFocus) {
 static void fLowMemory(ANativeActivity* a) { writeCmd((AndroidApp*)a->instance, CMD_LOW_MEMORY); }
 static void fConfigChanged(ANativeActivity*) {}
 static void fContentRect(ANativeActivity*, const ARect*) {}
-static void fSaveState(ANativeActivity*, void** state, size_t* size) {
+static void* fSaveState(ANativeActivity*, size_t* size) {
     // The save already lives in a file (plat::storeSave); nothing needs to travel in memory.
-    *state = nullptr; *size = 0;
+    *size = 0;
+    return nullptr;
 }
 static void fInputCreated(ANativeActivity* a, AInputQueue* q) {
     AndroidApp* app = (AndroidApp*)a->instance; app->inputQueue = q; writeCmd(app, CMD_INPUT_CHANGED);
 }
-static void fInputDestroyed(ANativeActivity* a) {
+static void fInputDestroyed(ANativeActivity* a, AInputQueue*) {
     AndroidApp* app = (AndroidApp*)a->instance; app->inputQueue = nullptr; writeCmd(app, CMD_INPUT_CHANGED);
 }
 
